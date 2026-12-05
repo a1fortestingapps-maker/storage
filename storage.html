@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storage Testing</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    padding: 30px 15px;
+    margin: 0;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px #0001;
+}
+
+h1 {
+    color: #222;
+    margin-top: 0;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.edit {
+    background: #059669;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.status {
+    color: #059669;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+@media(max-width: 550px) {
+    .container { padding: 16px; }
+    th, td { font-size: 12px; padding: 8px 4px; }
+    button { padding: 7px; font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Storage Testing</h1>
+<p>Add information and test browser storage.</p>
+
+<form id="recordForm">
+
+<label>Name</label>
+<input id="name" type="text" placeholder="Enter name" required>
+
+<label>Quantity</label>
+<input id="quantity" type="number" placeholder="Enter quantity" required>
+
+<label>Notes</label>
+<textarea id="notes" placeholder="Enter notes"></textarea>
+
+<button type="submit" id="saveBtn">Save Record</button>
+
+</form>
+
+<p class="status" id="status">Ready to save records.</p>
+
+<h2>Saved Records</h2>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Quantity</th>
+<th>Notes</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="records"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("myRecords")) || [];
+let editIndex = -1;
+
+function saveData() {
+    localStorage.setItem("myRecords", JSON.stringify(data));
+}
+
+function displayData() {
+    const table = document.getElementById("records");
+    table.innerHTML = "";
+
+    data.forEach((item, index) => {
+        const row = document.createElement("tr");
+
+        [item.name, item.quantity, item.notes].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit";
+        editBtn.onclick = () => editRecord(index);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete";
+        deleteBtn.onclick = () => deleteRecord(index);
+
+        actions.append(editBtn, document.createTextNode(" "), deleteBtn);
+        row.appendChild(actions);
+        table.appendChild(row);
+    });
+}
+
+document.getElementById("recordForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const record = {
+        name: document.getElementById("name").value,
+        quantity: document.getElementById("quantity").value,
+        notes: document.getElementById("notes").value
+    };
+
+    if (editIndex === -1) {
+        data.push(record);
+    } else {
+        data[editIndex] = record;
+        editIndex = -1;
+        document.getElementById("saveBtn").textContent = "Save Record";
+    }
+
+    saveData();
+    displayData();
+    this.reset();
+
+    document.getElementById("status").textContent =
+        "Record saved successfully!";
+});
+
+function editRecord(index) {
+    const item = data[index];
+
+    document.getElementById("name").value = item.name;
+    document.getElementById("quantity").value = item.quantity;
+    document.getElementById("notes").value = item.notes;
+
+    editIndex = index;
+    document.getElementById("saveBtn").textContent = "Update Record";
+}
+
+function deleteRecord(index) {
+    if (confirm("Delete this record?")) {
+        data.splice(index, 1);
+        saveData();
+        displayData();
+        document.getElementById("status").textContent = "Record deleted.";
+    }
+}
+
+displayData();
+
+</script>
+
+</body>
+</html>
